@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StackFlow Student Dashboard</title>
+
+  <link rel="icon" href="assets/brand-logo.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #f59e0b;
+      --warning-soft: #fef3c7;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+      --radius: 22px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .brand span em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    /* Updated to accommodate the image */
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .menu-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 10px 12px 12px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 14px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu a:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .menu a.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+    }
+
+    .menu a.menu-logout {
+      color: var(--danger);
+    }
+
+    .menu a.menu-logout:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    /* Multi-view Routing System */
+    .view-content {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .view-content.active-view {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .page-title h1 {
+      font-size: 30px;
+      letter-spacing: -0.04em;
+      margin-bottom: 6px;
+    }
+
+    .page-title p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search {
+      width: 320px;
+      height: 46px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+    }
+
+    .search input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      background: transparent;
+    }
+
+    .btn {
+      height: 46px;
+      border: none;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      outline: none;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #bfdbfe, #dbeafe);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--primary);
+      border: 6px solid #eff6ff;
+    }
+
+    .profile h2 {
+      font-size: 22px;
+      letter-spacing: -0.04em;
+      margin-bottom: 12px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .meta span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .meta strong {
+      display: block;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Profile View Layout Specifics */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .profile-sidebar-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 36px 24px;
+    }
+
+    .profile-sidebar-card .avatar {
+      width: 110px;
+      height: 110px;
+      font-size: 36px;
+      border-width: 8px;
+      margin-bottom: 18px;
+    }
+
+    .profile-sidebar-card h2 {
+      font-size: 24px;
+      letter-spacing: -0.04em;
+      margin-bottom: 4px;
+    }
+
+    .profile-sidebar-card p {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .profile-mini-meta {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .profile-mini-meta div {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .profile-mini-meta span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .profile-mini-meta strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .info-section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .info-grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px 24px;
+    }
+
+    .info-grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px 24px;
+    }
+
+    .info-block span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .info-block p {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      background: var(--surface-soft);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .green {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .orange {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .red {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .metric-card {
+      min-height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .metric-value {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    /* Attendance Log Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .status-present {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-late {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-leave {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-absent {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .flow {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 14px 0 4px;
+      overflow: hidden;
+    }
+
+    .flow::before {
+      content: "";
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 50%;
+      height: 2px;
+      background: var(--border);
+      transform: translateY(-50%);
+    }
+
+    .flow-node {
+      position: relative;
+      z-index: 1;
+      width: 150px;
+      min-height: 90px;
+      border-radius: 20px;
+      padding: 16px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .flow-node span {
+      font-size: 12px;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    .flow-node strong {
+      text-align: right;
+      font-size: 28px;
+      letter-spacing: -0.05em;
+    }
+
+    .node-primary {
+      background: #2563eb;
+    }
+
+    .node-warning {
+      background: #f97316;
+    }
+
+    .node-success {
+      background: #22c55e;
+      opacity: 0.78;
+    }
+
+    .summary-bars {
+      height: 300px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: end;
+      gap: 14px;
+    }
+
+    .bar-box {
+      height: 100%;
+      background: var(--surface-soft);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-count {
+      position: absolute;
+      top: 16px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .bar-fill {
+      border-radius: 18px 18px 0 0;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 7px;
+      padding: 18px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      animation: rise 0.9s ease forwards;
+    }
+
+    @keyframes rise {
+      from {
+        height: 0;
+      }
+    }
+
+    .fill-blue {
+      height: 78%;
+      background: var(--primary);
+    }
+
+    .fill-green {
+      height: 56%;
+      background: var(--success);
+    }
+
+    .fill-orange {
+      height: 32%;
+      background: var(--warning);
+    }
+
+    .fill-red {
+      height: 18%;
+      background: var(--danger);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 15px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 600;
+    }
+
+    .progress {
+      width: 100px;
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    /* Notes Row Styles */
+    .note-row:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-icon-only {
+      background: none;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon-only:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Timetable System Matrix Custom Styles */
+    .timetable-table th {
+      background: var(--surface-soft);
+      padding: 16px 10px;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      border: 1px solid var(--border);
+    }
+
+    .timetable-table th:first-child {
+      text-align: left;
+      border-top-left-radius: 12px;
+    }
+
+    .timetable-table th:last-child {
+      border-top-right-radius: 12px;
+    }
+
+    .timetable-table td {
+      text-align: center;
+      padding: 12px 10px;
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .timetable-table td:first-child {
+      text-align: left;
+      color: var(--text);
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .subject-slot {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      line-height: 1.4;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Dedicated Dynamic Subject-Color Badges */
+    .slot-ml {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .slot-cd {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .slot-cloud {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .slot-testing {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .slot-da {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .slot-fsd {
+      background: #fae8ff;
+      color: #a21caf;
+    }
+
+    .slot-se {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    .slot-pt {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .slot-project {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    .slot-break {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Directory Reference Table Styling Adjustments */
+    .directory-table {
+      margin-top: 10px;
+    }
+
+    .directory-table th {
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .directory-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .directory-table tbody tr:hover {
+      background: var(--surface-soft);
+    }
+
+    .subject-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .code-badge {
+      font-family: monospace;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #334155;
+      font-size: 12px;
+    }
+
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--primary-soft);
+      outline-offset: 3px;
+    }
+
+    .btn,
+    .select,
+    .btn-icon-only,
+    .stat-action {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn:hover,
+    .stat-action:hover {
+      transform: translateY(-1px);
+    }
+
+    .stat-action {
+      width: 100%;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .stat-action:hover {
+      background: #eef4ff;
+    }
+
+    .icon-sm {
+      width: 18px;
+      height: 18px;
+    }
+
+    .attendance-stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .dashboard,
+      .metric-grid,
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats,
+      .meta-grid,
+      .attendance-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .main {
+        padding: 20px;
+      }
+
+      .topbar,
+      .actions,
+      .profile,
+      .info-grid-2col,
+      .info-grid-3col {
+        flex-direction: column;
+        display: flex;
+        align-items: stretch;
+        grid-template-columns: 1fr;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .stats,
+      .meta-grid,
+      .attendance-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .flow::before {
+        display: none;
+      }
+
+      .flow-node {
+        width: 100%;
+      }
+
+      .timetable-wrapper {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar" aria-label="StackFlow sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <img src="assets/brand-logo.png" alt="StackFlow Logo" />
+      </div>
+      <span>StackFlow<em></em></span>
+    </div>
+
+    <nav aria-label="Main Menu">
+      <div class="menu-label">Main Menu</div>
+      <div class="menu">
+        <a class="active" href="#dashboard-view" data-target="dashboard-view" aria-current="page"><i
+            data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="#profile-view" data-target="profile-view"><i data-lucide="user"></i> My Profile</a>
+        <a href="#timetable-view" data-target="timetable-view"><i data-lucide="calendar-days"></i> Time Table</a>
+        <a href="#attendance-view" data-target="attendance-view"><i data-lucide="clipboard-check"></i> Attendance</a>
+        <a href="#internal-marks-view" data-target="internal-marks-view"><i data-lucide="bar-chart-3"></i> Internal
+          Marks</a>
+        <a href="#class-notes-view" data-target="class-notes-view"><i data-lucide="book-open"></i> Class Notes</a>
+        <a href="#"><i data-lucide="briefcase"></i> Placement</a>
+      </div>
+    </nav>
+
+    <nav aria-label="Account" style="margin-top:auto;">
+      <div class="menu-label">Account</div>
+      <div class="menu">
+        <a href="#"><i data-lucide="settings"></i> Settings</a>
+        <a href="#"><i data-lucide="help-circle"></i> Help Desk</a>
+        <a href="#" class="menu-logout" onclick="alert('Logging out of StackFlow...')"><i data-lucide="log-out"></i> Log
+          out</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <div id="dashboard-view" class="view-content active-view">
+      <header class="topbar">
+        <div class="page-title">
+          <h1>Student Dashboard</h1>
+          <p>Track attendance, academic progress, and student activity in one clean view.</p>
+        </div>
+
+        <div class="actions">
+          <div class="search">
+            <i data-lucide="search"></i>
+            <label class="sr-only" for="dashboard-search">Search student, subject, result</label>
+            <input id="dashboard-search" type="search" placeholder="Search student, subject, result..."
+              autocomplete="off" />
+          </div>
+          <button type="button" class="btn"><i data-lucide="download"></i> Download</button>
+        </div>
+      </header>
+
+      <section class="dashboard">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Student Details</h2>
+              <select class="select">
+                <option>Monthly</option>
+                <option>Weekly</option>
+                <option>Yearly</option>
+              </select>
+            </div>
+
+            <div class="profile">
+              <div class="avatar">HK</div>
+              <div>
+                <h2>Hariharan K</h2>
+                <div class="meta-grid">
+                  <div class="meta"><span>Register No</span><strong>2021-CSE-001</strong></div>
+                  <div class="meta"><span>Department</span><strong>Computer Science</strong></div>
+                  <div class="meta"><span>Email</span><strong>hariharan@example.com</strong></div>
+                  <div class="meta"><span>Semester</span><strong>Final Year</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats">
+              <button type="button" class="stat stat-action" data-target="attendance-view">
+                <div class="stat-icon blue"><i data-lucide="user-check"></i></div>
+                <div><strong>86%</strong><span>Attendance</span></div>
+              </button>
+              <div class="stat">
+                <div class="stat-icon green"><i data-lucide="award"></i></div>
+                <div><strong>8.4</strong><span>CGPA</span></div>
+              </div>
+              <button type="button" class="stat stat-action" data-target="class-notes-view">
+                <div class="stat-icon orange"><i data-lucide="clock"></i></div>
+                <div><strong>04</strong><span>Pending Tasks</span></div>
+              </button>
+              <button type="button" class="stat stat-action" data-target="internal-marks-view">
+                <div class="stat-icon red"><i data-lucide="alert-circle"></i></div>
+                <div><strong>02</strong><span>Low Subjects</span></div>
+              </button>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="card metric-card">
+              <div>
+                <h3 class="card-title">Class Days</h3>
+                <p>Total working days this month</p>
+              </div>
+              <div class="metric-value">23</div>
+            </div>
+            <div class="card metric-card">
+              <div>
+                <h3 class="card-title">Performance</h3>
+                <span class="badge">This Year</span>
+              </div>
+              <div class="metric-value">91%</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Monthly Attendance Rate</h2>
+            </div>
+            <div class="flow">
+              <div class="flow-node node-primary"><span>January</span><strong>82%</strong></div>
+              <div class="flow-node node-warning"><span>February</span><strong>88%</strong></div>
+              <div class="flow-node node-success"><span>March</span><strong>91%</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Attendance Summary</h2>
+            </div>
+            <div class="summary-bars">
+              <div class="bar-box">
+                <div class="bar-count">18</div>
+                <div class="bar-fill fill-blue"><i data-lucide="user-check"></i>Present</div>
+              </div>
+              <div class="bar-box">
+                <div class="bar-count">03</div>
+                <div class="bar-fill fill-green"><i data-lucide="timer"></i>Late</div>
+              </div>
+              <div class="bar-box">
+                <div class="bar-count">01</div>
+                <div class="bar-fill fill-orange"><i data-lucide="clock-3"></i>Leave</div>
+              </div>
+              <div class="bar-box">
+                <div class="bar-count">02</div>
+                <div class="bar-fill fill-red"><i data-lucide="user-x"></i>Absent</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Top Subjects</h2>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Subject</th>
+                  <th>Marks</th>
+                  <th>Progress</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Machine Learning</td>
+                  <td>92%</td>
+                  <td>
+                    <div class="progress"><span style="width:92%"></span></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>Cloud Computing</td>
+                  <td>88%</td>
+                  <td>
+                    <div class="progress"><span style="width:88%"></span></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>Data Analytics</td>
+                  <td>84%</td>
+                  <td>
+                    <div class="progress"><span style="width:84%"></span></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="profile-view" class="view-content" hidden>
+      <header class="topbar">
+        <div class="page-title">
+          <h1>My Profile</h1>
+          <p>View and manage your core personal, educational, and administrative credentials.</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="switchToView('dashboard-view')">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </button>
+        </div>
+      </header>
+
+      <section class="profile-layout">
+        <div class="card profile-sidebar-card">
+          <div class="avatar">HK</div>
+          <h2>Hariharan K</h2>
+          <p>Computer Science Engineering</p>
+
+          <div class="profile-mini-meta">
+            <div><span>Register No:</span><strong>2021-CSE-001</strong></div>
+            <div><span>Semester:</span><strong>Final Year</strong></div>
+            <div><span>Status:</span><strong style="color:var(--success);">Active</strong></div>
+          </div>
+        </div>
+
+        <div class="info-section-group">
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Personal Details</h2>
+            </div>
+            <div class="info-grid-3col">
+              <div class="info-block"><span>Birthday</span>
+                <p>September 24, 2002</p>
+              </div>
+              <div class="info-block"><span>Phone No</span>
+                <p>+91 86681 20970</p>
+              </div>
+              <div class="info-block"><span>Blood Group</span>
+                <p>O +ve</p>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="info-grid-3col">
+              <div class="info-block"><span>Father's Name</span>
+                <p>Kamaraj K</p>
+              </div>
+              <div class="info-block"><span>Mother's Name</span>
+                <p>Lakshmi K</p>
+              </div>
+              <div class="info-block"><span>Parent Mobile No</span>
+                <p>+91 98765 43211</p>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="info-grid-2col">
+              <div class="info-block"><span>Current Address</span>
+                <p>45, Second Street, Anna Nagar, Chennai, Tamil Nadu - 600040</p>
+              </div>
+              <div class="info-block"><span>Permanent Address</span>
+                <p>45, Second Street, Anna Nagar, Chennai, Tamil Nadu - 600040</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Education</h2>
+            </div>
+            <div class="info-grid-2col">
+              <div class="info-block"><span>Degree Course</span>
+                <p>Bachelor of Engineering (B.E.)</p>
+              </div>
+              <div class="info-block"><span>Cumulative GPA (CGPA)</span>
+                <p>8.40 / 10.00</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <div id="timetable-view" class="view-content" hidden>
+      <header class="topbar">
+        <div class="page-title">
+          <h1>Class Time Table</h1>
+          <p>Structured academic slot matrix for Computer Science Engineering branch courses.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="switchToView('dashboard-view')">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </button>
+        </div>
+      </header>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Weekly Subjects Schedule</h2>
+            <span class="badge" style="margin-top:0;">Semester VII</span>
+          </div>
+
+          <div class="timetable-wrapper">
+            <table class="timetable-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Time</th>
+                  <th>Monday</th>
+                  <th>Tuesday</th>
+                  <th>Wednesday</th>
+                  <th>Thursday</th>
+                  <th>Friday</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>9:00 - 10:00</td>
+                  <td><span class="subject-slot slot-ml">Machine Learning</span></td>
+                  <td><span class="subject-slot slot-cd">Compiler Design</span></td>
+                  <td><span class="subject-slot slot-cloud">Cloud Computing</span></td>
+                  <td><span class="subject-slot slot-ml">Machine Learning</span></td>
+                  <td><span class="subject-slot slot-testing">Software Testing</span></td>
+                </tr>
+                <tr>
+                  <td>10:00 - 11:00</td>
+                  <td><span class="subject-slot slot-ml">Machine Learning Lab</span></td>
+                  <td><span class="subject-slot slot-cd">Compiler Design</span></td>
+                  <td><span class="subject-slot slot-cloud">Cloud Computing Lab</span></td>
+                  <td><span class="subject-slot slot-da">Data Analytics</span></td>
+                  <td><span class="subject-slot slot-testing">Software Testing</span></td>
+                </tr>
+                <tr>
+                  <td>11:00 - 11:15</td>
+                  <td colspan="5"><span class="subject-slot slot-break">Short Break</span></td>
+                </tr>
+                <tr>
+                  <td>11:15 - 12:15</td>
+                  <td><span class="subject-slot slot-da">Data Analytics</span></td>
+                  <td><span class="subject-slot slot-fsd">Full Stack Development</span></td>
+                  <td><span class="subject-slot slot-pt">Placement Training</span></td>
+                  <td><span class="subject-slot slot-cd">Compiler Design Lab</span></td>
+                  <td><span class="subject-slot slot-project">Mini Project</span></td>
+                </tr>
+                <tr>
+                  <td>12:15 - 1:00</td>
+                  <td><span class="subject-slot slot-fsd">Full Stack Development</span></td>
+                  <td><span class="subject-slot slot-fsd">Full Stack Lab</span></td>
+                  <td><span class="subject-slot slot-pt">Placement Training</span></td>
+                  <td><span class="subject-slot slot-cd">Compiler Design Lab</span></td>
+                  <td><span class="subject-slot slot-project">Mini Project</span></td>
+                </tr>
+                <tr>
+                  <td>1:00 - 2:00</td>
+                  <td colspan="5"><span class="subject-slot slot-break">Lunch Break</span></td>
+                </tr>
+                <tr>
+                  <td>2:00 - 3:00</td>
+                  <td><span class="subject-slot slot-se">Software Engineering</span></td>
+                  <td><span class="subject-slot slot-pt">Aptitude Training</span></td>
+                  <td><span class="subject-slot slot-pt">Seminar Slot</span></td>
+                  <td><span class="subject-slot slot-se">Software Engineering Lab</span></td>
+                  <td><span class="subject-slot slot-project">Internship Work</span></td>
+                </tr>
+                <tr>
+                  <td>3:00 - 4:00</td>
+                  <td><span class="subject-slot slot-se">Software Engineering Lab</span></td>
+                  <td><span class="subject-slot slot-pt">Aptitude Training</span></td>
+                  <td><span class="subject-slot slot-pt">Seminar Slot</span></td>
+                  <td><span class="subject-slot slot-se">Software Engineering Lab</span></td>
+                  <td><span class="subject-slot slot-project">Internship Work</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Subject Reference & Faculty</h2>
+          </div>
+          <div class="timetable-wrapper">
+            <table class="directory-table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">#</th>
+                  <th>Subject</th>
+                  <th>Subject Code</th>
+                  <th>Faculty</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><span class="subject-tag slot-ml">Machine Learning</span></td>
+                  <td><span class="code-badge">CS8076</span></td>
+                  <td>Dr. R. Prakash</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><span class="subject-tag slot-cd">Compiler Design</span></td>
+                  <td><span class="code-badge">CS8602</span></td>
+                  <td>Mrs. S. Kavitha</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><span class="subject-tag slot-cloud">Cloud Computing</span></td>
+                  <td><span class="code-badge">CS8791</span></td>
+                  <td>Mr. V. Arun Kumar</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td><span class="subject-tag slot-da">Data Analytics</span></td>
+                  <td><span class="code-badge">CS8092</span></td>
+                  <td>Ms. N. Divya</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td><span class="subject-tag slot-fsd">Full Stack Development</span></td>
+                  <td><span class="code-badge">CS8811</span></td>
+                  <td>Mr. K. Dinesh</td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td><span class="subject-tag slot-testing">Software Testing</span></td>
+                  <td><span class="code-badge">CS8494</span></td>
+                  <td>Mrs. P. Revathi</td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td><span class="subject-tag slot-se">Software Engineering</span></td>
+                  <td><span class="code-badge">CS8493</span></td>
+                  <td>Mr. M. Saravanan</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="attendance-view" class="view-content" hidden>
+      <header class="topbar">
+        <div class="page-title">
+          <h1>Attendance Management</h1>
+          <p>Detailed verification history records, metrics, and logs for current semester coursework.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="switchToView('dashboard-view')">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </button>
+          <button type="button" class="btn"
+            onclick="alert('Generating and downloading your Official Attendance Report PDF...')">
+            <i data-lucide="file-text"></i> Download Report
+          </button>
+        </div>
+      </header>
+
+      <div class="stack">
+        <div class="stats attendance-stats">
+          <div class="stat">
+            <div class="stat-icon blue"><i data-lucide="user-check"></i></div>
+            <div><strong>86%</strong><span>Total Cumulative</span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon green"><i data-lucide="check-circle-2"></i></div>
+            <div><strong>18 Days</strong><span>Present Tracked</span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon orange"><i data-lucide="clock"></i></div>
+            <div><strong>03 Days</strong><span>Late Logs</span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon red"><i data-lucide="user-x"></i></div>
+            <div><strong>02 Days</strong><span>Total Absences</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Detailed Session Logs</h2>
+            <select class="select">
+              <option>All Semesters</option>
+              <option selected>Semester VII</option>
+              <option>Semester VI</option>
+            </select>
+          </div>
+
+          <div class="timetable-wrapper">
+            <table class="directory-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Subject</th>
+                  <th>Subject Code</th>
+                  <th>Time Session Slot</th>
+                  <th>Faculty</th>
+                  <th>Attendance Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>May 26, 2026</td>
+                  <td><span class="subject-tag slot-ml">Machine Learning</span></td>
+                  <td><span class="code-badge">CS8076</span></td>
+                  <td>9:00 AM - 10:00 AM</td>
+                  <td>Dr. R. Prakash</td>
+                  <td><span class="status-badge status-present"><i data-lucide="check"></i> Present</span></td>
+                </tr>
+                <tr>
+                  <td>May 26, 2026</td>
+                  <td><span class="subject-tag slot-cd">Compiler Design</span></td>
+                  <td><span class="code-badge">CS8602</span></td>
+                  <td>10:00 AM - 11:00 AM</td>
+                  <td>Mrs. S. Kavitha</td>
+                  <td><span class="status-badge status-late"><i data-lucide="timer"></i> Late</span></td>
+                </tr>
+                <tr>
+                  <td>May 25, 2026</td>
+                  <td><span class="subject-tag slot-cloud">Cloud Computing</span></td>
+                  <td><span class="code-badge">CS8791</span></td>
+                  <td>9:00 AM - 10:00 AM</td>
+                  <td>Mr. V. Arun Kumar</td>
+                  <td><span class="status-badge status-present"><i data-lucide="check"></i> Present</span></td>
+                </tr>
+                <tr>
+                  <td>May 22, 2026</td>
+                  <td><span class="subject-tag slot-testing">Software Testing</span></td>
+                  <td><span class="code-badge">CS8494</span></td>
+                  <td>9:00 AM - 10:00 AM</td>
+                  <td>Mrs. P. Revathi</td>
+                  <td><span class="status-badge status-absent"><i data-lucide="x"></i> Absent</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="internal-marks-view" class="view-content" hidden>
+      <header class="topbar">
+        <div class="page-title">
+          <h1>Internal Marks</h1>
+          <p>Continuous assessment track profiles, test aggregates, and baseline metrics.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="switchToView('dashboard-view')">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </button>
+          <button type="button" class="btn" onclick="alert('Downloading Marksheet Breakdown PDF...')">
+            <i data-lucide="download"></i> Export Marks
+          </button>
+        </div>
+      </header>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Assessment Term Breakdown</h2>
+            <select class="select">
+              <option selected>Assessment Period 1</option>
+              <option>Assessment Period 2</option>
+            </select>
+          </div>
+
+          <div class="timetable-wrapper">
+            <table class="directory-table">
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>Subject Code</th>
+                  <th>Marks Obtained</th>
+                  <th>Max Weight</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="subject-tag slot-ml">Machine Learning</span></td>
+                  <td><span class="code-badge">CS8076</span></td>
+                  <td><strong>44</strong> / 50</td>
+                  <td>50</td>
+                  <td><span class="status-badge status-present">Passed</span></td>
+                  <td>
+                    <div class="progress"><span style="width:88%"></span></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="subject-tag slot-cd">Compiler Design</span></td>
+                  <td><span class="code-badge">CS8602</span></td>
+                  <td><strong>38</strong> / 50</td>
+                  <td>50</td>
+                  <td><span class="status-badge status-present">Passed</span></td>
+                  <td>
+                    <div class="progress"><span style="width:76%"></span></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="subject-tag slot-cloud">Cloud Computing</span></td>
+                  <td><span class="code-badge">CS8791</span></td>
+                  <td><strong>47</strong> / 50</td>
+                  <td>50</td>
+                  <td><span class="status-badge status-present">Passed</span></td>
+                  <td>
+                    <div class="progress"><span style="width:94%"></span></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="subject-tag slot-testing">Software Testing</span></td>
+                  <td><span class="code-badge">CS8494</span></td>
+                  <td><strong>22</strong> / 50</td>
+                  <td>50</td>
+                  <td><span class="status-badge status-absent">Low Tracker</span></td>
+                  <td>
+                    <div class="progress"><span style="width:44%; background: var(--danger);"></span></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="class-notes-view" class="view-content" hidden>
+      <header class="topbar">
+        <div class="page-title">
+          <h1>Class Notes & Resources</h1>
+          <p>Access downloadable lecture slides, documentation sets, and core reference syllabus materials.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="switchToView('dashboard-view')">
+            <i data-lucide="arrow-left"></i> Back to Dashboard
+          </button>
+        </div>
+      </header>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Shared Materials Feed</h2>
+          </div>
+
+          <div class="timetable-wrapper">
+            <table class="directory-table">
+              <thead>
+                <tr>
+                  <th>Resource Title</th>
+                  <th>Subject</th>
+                  <th>Type</th>
+                  <th>Added Date</th>
+                  <th>File Size</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="note-row">
+                  <td>Unit I - Linear Regression Architectures</td>
+                  <td><span class="subject-tag slot-ml">Machine Learning</span></td>
+                  <td>PDF Slide</td>
+                  <td>May 24, 2026</td>
+                  <td>4.2 MB</td>
+                  <td style="text-align: right;">
+                    <button type="button" class="btn-icon-only" onclick="alert('Downloading file...')"
+                      title="Download Resource">
+                      <i data-lucide="download" class="icon-sm"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="note-row">
+                  <td>LR Parser Construction Sets & Schemes</td>
+                  <td><span class="subject-tag slot-cd">Compiler Design</span></td>
+                  <td>Document</td>
+                  <td>May 18, 2026</td>
+                  <td>1.8 MB</td>
+                  <td style="text-align: right;">
+                    <button type="button" class="btn-icon-only" onclick="alert('Downloading file...')"
+                      title="Download Resource">
+                      <i data-lucide="download" class="icon-sm"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="note-row">
+                  <td>Virtualization Vectors & Hypervisors</td>
+                  <td><span class="subject-tag slot-cloud">Cloud Computing</span></td>
+                  <td>ZIP Package</td>
+                  <td>May 12, 2026</td>
+                  <td>14.5 MB</td>
+                  <td style="text-align: right;">
+                    <button type="button" class="btn-icon-only" onclick="alert('Downloading file...')"
+                      title="Download Resource">
+                      <i data-lucide="download" class="icon-sm"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const views = document.querySelectorAll(".view-content");
+    const menuLinks = document.querySelectorAll(".menu a[data-target]");
+
+    function renderIcons() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function switchToView(viewId) {
+      const targetView = document.getElementById(viewId);
+      if (!targetView) return;
+
+      views.forEach(view => {
+        const isActive = view.id === viewId;
+        view.classList.toggle("active-view", isActive);
+        view.hidden = !isActive;
+      });
+
+      menuLinks.forEach(link => {
+        const isActive = link.dataset.target === viewId;
+        link.classList.toggle("active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderIcons();
+    }
+
+    document.addEventListener("click", event => {
+      const routeLink = event.target.closest("[data-target]");
+      if (!routeLink) return;
+
+      const targetViewId = routeLink.dataset.target;
+      if (targetViewId) {
+        event.preventDefault();
+        switchToView(targetViewId);
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", renderIcons);
+    window.addEventListener("load", renderIcons);
+  </script>
+</body>
+
+</html>
